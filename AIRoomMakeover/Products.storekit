@@ -1,0 +1,125 @@
+{
+  "identifier": "airoommakeover-products",
+  "version": {
+    "major": 3,
+    "minor": 0
+  },
+  "nonRenewingSubscriptions": [],
+  "subscriptionGroups": [
+    {
+      "id": "airoommakeover-premium",
+      "name": "AI Room Makeover Premium",
+      "localizations": [
+        {
+          "locale": "en_US",
+          "name": "AI Room Makeover Premium"
+        }
+      ],
+      "subscriptions": [
+        {
+          "productID": "com.abdulrahman.airoommakeover.premium.monthly",
+          "type": "RecurringSubscription",
+          "displayPrice": "5.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "subscriptionPeriod": "P1M",
+          "recurringSubscriptionPeriod": "P1M",
+          "localizations": [
+            {
+              "locale": "en_US",
+              "displayName": "Premium Monthly",
+              "description": "50 design credits a month, all styles, no ads."
+            }
+          ]
+        },
+        {
+          "productID": "com.abdulrahman.airoommakeover.premium.yearly",
+          "type": "RecurringSubscription",
+          "displayPrice": "39.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "subscriptionPeriod": "P1Y",
+          "recurringSubscriptionPeriod": "P1Y",
+          "localizations": [
+            {
+              "locale": "en_US",
+              "displayName": "Premium Yearly",
+              "description": "50 design credits a month, all styles, no ads."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "products": [
+    {
+      "productID": "com.abdulrahman.airoommakeover.credits.20",
+      "type": "Consumable",
+      "displayPrice": "2.99",
+      "familyShareable": false,
+      "localizations": [
+        {
+          "locale": "en_US",
+          "displayName": "20 Credits",
+          "description": "20 design credits. Never expire."
+        }
+      ]
+    },
+    {
+      "productID": "com.abdulrahman.airoommakeover.credits.100",
+      "type": "Consumable",
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "localizations": [
+        {
+          "locale": "en_US",
+          "displayName": "100 Credits",
+          "description": "100 design credits. Never expire."
+        }
+      ]
+    },
+    {
+      "productID": "com.abdulrahman.airoommakeover.support.small",
+      "type": "Consumable",
+      "displayPrice": "5.99",
+      "familyShareable": false,
+      "localizations": [
+        {
+          "locale": "en_US",
+          "displayName": "Small Support",
+          "description": "Voluntary support for AI Room Makeover."
+        }
+      ]
+    },
+    {
+      "productID": "com.abdulrahman.airoommakeover.support.medium",
+      "type": "Consumable",
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "localizations": [
+        {
+          "locale": "en_US",
+          "displayName": "Medium Support",
+          "description": "Voluntary support for AI Room Makeover."
+        }
+      ]
+    },
+    {
+      "productID": "com.abdulrahman.airoommakeover.support.big",
+      "type": "Consumable",
+      "displayPrice": "15.99",
+      "familyShareable": false,
+      "localizations": [
+        {
+          "locale": "en_US",
+          "displayName": "Big Support",
+          "description": "Voluntary support for AI Room Makeover."
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "_storeKitErrors": [],
+    "_failTransactionsEnabled": false
+  }
+}
