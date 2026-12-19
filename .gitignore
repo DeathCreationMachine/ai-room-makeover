@@ -1,0 +1,6 @@
+.DS_Store
+*.xcuserstate
+xcuserdata/
+backend/node_modules/
+hidden-secrets/
+store/*.jpg
