@@ -1,0 +1,27 @@
+# AI Room Makeover API — Cloudflare Worker + D1 + Workers AI (FLUX.2 klein 4B).
+# No third-party API key: generation runs on the Workers AI binding.
+# Optional DEVICE_SALT secret (set before launch or not at all; changing
+# it invalidates sessions and guest credit accounts):
+#   npx wrangler secret put DEVICE_SALT
+
+name = "ai-room-makeover-api"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+workers_dev = true
+
+[vars]
+GENERATE_RATE_LIMIT_PER_DAY = "30"
+AUTH_RATE_LIMIT_PER_DAY = "60"
+REWARDED_PER_DAY = "2"
+# Google iOS OAuth client ID for com.abdulrahman.airoommakeover.
+# TODO(main-agent): create in Google Cloud, then set here and in
+# AppConfig.googleIOSClientID + Info.plist.
+GOOGLE_CLIENT_IDS = "TODO_GOOGLE_IOS_CLIENT_ID"
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ai-room-makeover"
+database_id = "6fa5bb9c-c274-4c39-89b3-eb6008840621"

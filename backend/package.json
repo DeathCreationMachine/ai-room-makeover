@@ -1,0 +1,1 @@
+{"name":"ai-room-makeover-backend","private":true,"version":"1.0.0","type":"module","description":"AI Room Makeover API — Cloudflare Worker + D1 + Workers AI room redesign, accounts and credits","scripts":{"deploy":"wrangler deploy","dev":"wrangler dev","test":"node --test test/worker.test.mjs"},"devDependencies":{"wrangler":"^3.90.0"}}
