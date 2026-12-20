@@ -759,12 +759,14 @@ async function handleDeleteAccount(request, env, ctx, now) {
 export const ROOM_TYPES = [
   "Living room", "Bedroom", "Kitchen", "Bathroom", "Dining room",
   "Home office", "Children's bedroom", "Studio apartment", "Hallway",
-  "Outdoor space",
+  "Outdoor space", "House exterior", "Garden", "Balcony & terrace",
 ];
+export const DESIGN_MODES = ["redesign", "staging"];
 export const STYLES = [
   "Modern", "Minimalist", "Scandinavian", "Luxury", "Contemporary",
   "Industrial", "Bohemian", "Japandi", "Classic", "Traditional",
   "Mediterranean", "Rustic", "Farmhouse", "Mid-century modern", "Art Deco",
+  "Majlis", "Arabic", "Moroccan", "Andalusian",
 ];
 export const PALETTES = ["Warm neutrals", "Cream and oak", "Soft gray", "Earthy tones", "Black and white", "Sage and linen", "Terracotta", "Navy and brass"];
 export const LIGHTING = ["Bright daylight", "Warm evening", "Soft and calm", "Dramatic contrast"];
@@ -923,17 +925,114 @@ async function handleCredits(request, env, now) {
   return json({ ok: true, costPerGeneration: GENERATION_COST, ...state });
 }
 
+const STYLE_GUIDANCE = {
+  Majlis: "a traditional Gulf majlis: low perimeter seating along the walls, layered cushions, ornate rug, brass lanterns and warm hospitality styling",
+  Arabic: "Arabic interior design: arched niches, carved wood screens (mashrabiya), geometric tilework, brass and warm sand tones",
+  Moroccan: "Moroccan design: zellige tile, carved plaster arches, lanterns, deep jewel tones and patterned textiles",
+  Andalusian: "Andalusian design: whitewashed walls, horseshoe arches, glazed tiles, carved wood and courtyard greenery",
+};
+const EXTERIOR_TYPES = new Set(["House exterior", "Garden", "Balcony & terrace", "Outdoor space"]);
+
 export function buildPrompt(p) {
+  const styleText = STYLE_GUIDANCE[p.style] || `a ${p.style} design style`;
+  const exterior = EXTERIOR_TYPES.has(p.roomType);
+  const staging = p.mode === "staging";
+  const lead = staging
+    ? `Virtually stage this empty ${p.roomType.toLowerCase()} photograph: furnish it completely in ${styleText} so it looks lived-in and ready to list.`
+    : `Redesign this ${p.roomType.toLowerCase()} photograph in ${styleText}.`;
   const parts = [
-    `Redesign this ${p.roomType.toLowerCase()} photograph in a ${p.style} interior design style.`,
+    lead,
     `Color palette: ${p.palette.toLowerCase()}. Lighting: ${p.lighting.toLowerCase()}.`,
-    `Furniture: ${p.furniture.toLowerCase()}. Styling: ${p.decorLevel.toLowerCase()}. Mood: ${p.mood.toLowerCase()}.`,
+    `${exterior ? "Furniture and planting" : "Furniture"}: ${p.furniture.toLowerCase()}. Styling: ${p.decorLevel.toLowerCase()}. Mood: ${p.mood.toLowerCase()}.`,
     `Change level: ${p.intensity.toLowerCase()}.`,
-    "Preserve the room's structure exactly: same walls, windows, doors, ceiling, floor layout, dimensions and camera perspective. Only replace furniture, materials, colors, lighting fixtures and decoration.",
-    "Photorealistic interior photograph, believable furniture proportions, no people, no text, no watermark.",
+    exterior
+      ? "Preserve the structure exactly: same building, walls, openings, plot boundaries, dimensions and camera perspective. Only change finishes, furniture, planting, lighting and decoration."
+      : staging
+        ? "Preserve the room's structure exactly: same walls, windows, doors, ceiling, floor, dimensions and camera perspective. Add furniture, rugs, lighting and decoration at believable scale; do not move or resize openings."
+        : "Preserve the room's structure exactly: same walls, windows, doors, ceiling, floor layout, dimensions and camera perspective. Only replace furniture, materials, colors, lighting fixtures and decoration.",
+    `Photorealistic ${exterior ? "exterior" : "interior"} photograph, believable proportions, no people, no text, no watermark.`,
   ];
   if (p.userText) parts.push(`Owner's request: ${p.userText}`);
   return parts.join(" ");
+}
+
+// ------------------------------------------------------------- shop -----
+// "Shop this look": country-routed affiliate products. Feeds plug in via
+// the SHOP_FEEDS_JSON env var once affiliate programs approve us, e.g.
+// {"SA":{"currency":"SAR","items":[{"id":"..","title":"..","price":499,
+//   "store":"Noon","imageURL":"https://..","linkURL":"https://..",
+//   "category":"Sofa","roomTypes":["Living room"],"styles":["Majlis"]}]}}
+// Until a country has a feed the endpoint honestly reports available:false
+// with no items — prices and links are never invented.
+export const SHOP_DISCLOSURE =
+  "Similar items, not the exact pieces pictured. We may earn a commission if you buy through these links, at no extra cost to you.";
+
+function validHttpsUrl(value) {
+  try {
+    const u = new URL(String(value || ""));
+    return u.protocol === "https:" ? u.toString() : null;
+  } catch { return null; }
+}
+
+export function normalizeShopItem(raw, fallbackCurrency) {
+  if (!raw || typeof raw !== "object") return null;
+  const title = cleanString(raw.title, 140);
+  const store = cleanString(raw.store, 60);
+  const price = Number(raw.price);
+  const imageURL = validHttpsUrl(raw.imageURL);
+  const linkURL = validHttpsUrl(raw.linkURL);
+  if (!title || !store || !Number.isFinite(price) || price <= 0 || !imageURL || !linkURL)
+    return null;
+  return {
+    id: cleanString(raw.id, 80) || linkURL,
+    title,
+    price: Math.round(price * 100) / 100,
+    currency: cleanString(raw.currency, 3).toUpperCase() ||
+      cleanString(fallbackCurrency, 3).toUpperCase() || "USD",
+    store,
+    imageURL,
+    linkURL,
+    category: cleanString(raw.category, 60) || null,
+    roomTypes: Array.isArray(raw.roomTypes) ? raw.roomTypes.map(String) : [],
+    styles: Array.isArray(raw.styles) ? raw.styles.map(String) : [],
+  };
+}
+
+export function shopForCountry(env, country, roomType, style) {
+  const code = cleanString(country, 2).toUpperCase();
+  let feeds = {};
+  try { feeds = JSON.parse(env.SHOP_FEEDS_JSON || "{}") || {}; } catch { feeds = {}; }
+  const feed = code && feeds[code];
+  if (!feed || !Array.isArray(feed.items)) {
+    return { ok: true, available: false, country: code || null, currency: null,
+             items: [], total: null, disclosure: SHOP_DISCLOSURE,
+             reason: "no_feed_for_country" };
+  }
+  let items = feed.items
+    .map((raw) => normalizeShopItem(raw, feed.currency))
+    .filter(Boolean);
+  // Prefer items tagged for this room/style; untagged items always qualify.
+  const tagged = items.filter((i) =>
+    (!i.roomTypes.length || i.roomTypes.includes(roomType)) &&
+    (!i.styles.length || i.styles.includes(style)));
+  if (tagged.length) items = tagged;
+  items = items.slice(0, 12).map(({ roomTypes, styles, ...item }) => item);
+  const currency = items.length ? items[0].currency : (feed.currency || null);
+  const total = items.length
+    ? Math.round(items.reduce((sum, i) => sum + i.price, 0) * 100) / 100
+    : null;
+  return { ok: true, available: items.length > 0, country: code, currency,
+           items, total, disclosure: SHOP_DISCLOSURE,
+           reason: items.length ? null : "feed_empty" };
+}
+
+async function handleShop(request, env, url) {
+  const country = url.searchParams.get("country") ||
+    request.headers.get("cf-ipcountry") ||
+    (request.cf && request.cf.country) || "";
+  const roomType = pickEnum(url.searchParams.get("roomType"), ROOM_TYPES, "Living room");
+  const style = pickEnum(url.searchParams.get("style"), STYLES, "Modern");
+  return json(shopForCountry(env, country, roomType, style));
 }
 
 function pickEnum(value, list, fallback) {
@@ -1017,6 +1116,7 @@ async function handleGenerate(request, env, ctx, now) {
     decorLevel: pickEnum(body.decorLevel, DECOR_LEVELS, DECOR_LEVELS[1]),
     mood: pickEnum(body.mood, MOODS, MOODS[1]),
     intensity: pickEnum(body.intensity, INTENSITIES, INTENSITIES[1]),
+    mode: pickEnum(body.mode, DESIGN_MODES, "redesign"),
     userText: cleanString(body.userText, 300),
   };
   const width = Math.min(1024, Math.max(256, Math.round(Number(body.width) || 1024)));
@@ -1245,6 +1345,7 @@ export default {
         "/credits/rewarded": { POST: () => handleRewarded(request, env, now) },
         "/generate": { POST: () => handleGenerate(request, env, ctx, now) },
         "/history": { GET: () => handleHistory(request, env, now) },
+        "/shop": { GET: () => handleShop(request, env, url) },
         "/auth/email/register": { POST: () => handleEmailRegister(request, env, ctx, now) },
         "/auth/email/login": { POST: () => handleEmailLogin(request, env, ctx, now) },
         "/auth/email/forgot": { POST: () => error("password_reset_unavailable", 501) },

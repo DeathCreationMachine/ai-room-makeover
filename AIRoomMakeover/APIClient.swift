@@ -61,6 +61,9 @@ private struct GrantResponse: Decodable {
 }
 
 struct DesignPreferences {
+    /// "redesign" restyles a furnished space; "staging" furnishes an
+    /// empty one (virtual staging for listings).
+    var mode = "redesign"
     var roomType = "Living room"
     var style = "Scandinavian"
     var palette = Catalog.palettes[0]
@@ -124,6 +127,7 @@ final class APIClient: ObservableObject {
             "mood": preferences.mood,
             "intensity": preferences.intensity,
             "userText": preferences.userText,
+            "mode": preferences.mode,
             "width": Int(outputSize.width),
             "height": Int(outputSize.height),
         ]
@@ -175,6 +179,30 @@ final class APIClient: ObservableObject {
             message = error.errorDescription
         } catch {
             message = APIError.network.errorDescription
+        }
+    }
+
+    /// Similar real products for a design, routed by country on the
+    /// server. Returns nil offline; an unavailable response means no
+    /// store feed exists for the user's country yet.
+    func fetchShop(roomType: String, style: String) async -> ShopResponse? {
+        var components = URLComponents(string: AppConfig.apiBaseURL + "/shop")
+        var query = [
+            URLQueryItem(name: "roomType", value: roomType),
+            URLQueryItem(name: "style", value: style),
+        ]
+        if let region = Locale.current.region?.identifier {
+            query.append(URLQueryItem(name: "country", value: region))
+        }
+        components?.queryItems = query
+        guard let url = components?.url else { return nil }
+        do {
+            let (data, response) = try await session.data(from: url)
+            guard let http = response as? HTTPURLResponse,
+                  (200...299).contains(http.statusCode) else { return nil }
+            return try JSONDecoder().decode(ShopResponse.self, from: data)
+        } catch {
+            return nil
         }
     }
 

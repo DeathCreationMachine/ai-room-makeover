@@ -64,8 +64,8 @@ const generateBody = (key) => ({
 });
 
 test("catalogue sizes match spec", () => {
-  assert.equal(ROOM_TYPES.length, 10);
-  assert.equal(STYLES.length, 15);
+  assert.equal(ROOM_TYPES.length, 13);
+  assert.equal(STYLES.length, 19);
   assert.equal(PRODUCTS["com.abdulrahman.airoommakeover.credits.20"].credits, 20);
   assert.equal(PRODUCTS["com.abdulrahman.airoommakeover.credits.100"].credits, 100);
   assert.equal(PRODUCTS["com.abdulrahman.airoommakeover.premium.monthly"].credits, 50);
@@ -194,4 +194,54 @@ test("email account flow and guest credit merge", async () => {
     email: "a@example.com", password: "wrongpassword", device: DEVICE,
   });
   assert.equal(bad.status, 401);
+});
+
+test("shop: no feed means honest unavailable, never invented items", async () => {
+  const env = makeEnv();
+  const r = await call(env, "GET", "/shop?country=SA&roomType=Living%20room&style=Majlis");
+  assert.equal(r.status, 200);
+  assert.equal(r.body.available, false);
+  assert.deepEqual(r.body.items, []);
+  assert.equal(r.body.total, null);
+  assert.match(r.body.disclosure, /commission/);
+});
+
+test("shop: feed items are validated, filtered and totalled", async () => {
+  const env = makeEnv();
+  env.SHOP_FEEDS_JSON = JSON.stringify({
+    SA: { currency: "SAR", items: [
+      { id: "1", title: "Low majlis sofa", price: 1499, store: "Noon",
+        imageURL: "https://example.com/a.jpg", linkURL: "https://example.com/a",
+        category: "Sofa", roomTypes: ["Living room"], styles: ["Majlis"] },
+      { id: "2", title: "Brass lantern", price: 199.5, store: "Noon",
+        imageURL: "https://example.com/b.jpg", linkURL: "https://example.com/b" },
+      { id: "3", title: "Bedroom only", price: 10, store: "Noon",
+        imageURL: "https://example.com/c.jpg", linkURL: "https://example.com/c",
+        roomTypes: ["Bedroom"] },
+      { id: "4", title: "Fake price", price: 0, store: "Noon",
+        imageURL: "https://example.com/d.jpg", linkURL: "https://example.com/d" },
+      { id: "5", title: "Bad link", price: 10, store: "Noon",
+        imageURL: "https://example.com/e.jpg", linkURL: "http://example.com/e" },
+    ] },
+  });
+  const r = await call(env, "GET", "/shop?country=sa&roomType=Living%20room&style=Majlis");
+  assert.equal(r.body.available, true);
+  assert.equal(r.body.currency, "SAR");
+  assert.deepEqual(r.body.items.map((i) => i.id), ["1", "2"]);
+  assert.equal(r.body.total, 1698.5);
+  const other = await call(env, "GET", "/shop?country=FR");
+  assert.equal(other.body.available, false);
+});
+
+test("prompt: staging, exterior and majlis guidance", () => {
+  const base = { roomType: "Living room", style: "Modern", palette: "Warm neutrals",
+    lighting: "Bright daylight", furniture: "Natural wood",
+    decorLevel: "Balanced", mood: "Calm", intensity: "Redesign", userText: "" };
+  assert.match(buildPrompt({ ...base, mode: "staging" }), /Virtually stage this empty/);
+  assert.match(buildPrompt({ ...base, roomType: "Garden", mode: "redesign" }),
+    /plot boundaries/);
+  assert.match(buildPrompt({ ...base, style: "Majlis", mode: "redesign" }),
+    /perimeter seating/);
+  assert.ok(ROOM_TYPES.includes("House exterior") && ROOM_TYPES.includes("Garden"));
+  assert.ok(STYLES.includes("Majlis") && STYLES.includes("Arabic"));
 });

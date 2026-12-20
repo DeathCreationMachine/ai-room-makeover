@@ -28,6 +28,7 @@
 		D3349C60B87061BBBE4DB289 /* AppodealUnityAdapter in Frameworks */ = {isa = PBXBuildFile; productRef = B1A290DCDD75F8E9D935696A /* AppodealUnityAdapter */; };
 		7FB9F10BB470EDC266F2AC32 /* AppodealAppLovinAdapter in Frameworks */ = {isa = PBXBuildFile; productRef = 558A77F8F90308CBF5DFE85F /* AppodealAppLovinAdapter */; };
 		33B2B3CCC3CDBAF2B50447C9 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = B4B30C052F33B3667B632B54 /* GoogleSignIn */; };
+		067EFEF7418D38BFF67366FF /* ShopShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = D050DD9B64A679E7C5E00618 /* ShopShare.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -50,6 +51,7 @@
 		8071F90A209E057C8A47DB37 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		01C65C83F5ECD0C44B935B22 /* AIRoomMakeover.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AIRoomMakeover.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BD81A8C2846FBADC946FFC8E /* Products.storekit */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Products.storekit; sourceTree = "<group>"; };
+		D050DD9B64A679E7C5E00618 /* ShopShare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopShare.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -93,6 +95,7 @@
 				8B4EFE066E4E15DF67EF08EE /* Models.swift */,
 				523F0417C4CC7765DF1820F1 /* Monetization.swift */,
 				881453AC5C0212F4F3132131 /* Theme.swift */,
+				D050DD9B64A679E7C5E00618 /* ShopShare.swift */,
 				AEA281B5BD8003F20613AF6E /* Assets.xcassets */,
 				BD81A8C2846FBADC946FFC8E /* Products.storekit */,
 				27E6FB866A69F83DBC060249 /* Info.plist */,
@@ -197,6 +200,7 @@
 				E0FADF967BE69B1E9F5982E1 /* Models.swift in Sources */,
 				C8B80DAD4E540D10C52EBDA3 /* Monetization.swift in Sources */,
 				35A0019BCC3823CD268EF0A5 /* Theme.swift in Sources */,
+				067EFEF7418D38BFF67366FF /* ShopShare.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

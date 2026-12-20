@@ -17,6 +17,7 @@ REWARDED_PER_DAY = "2"
 # TODO(main-agent): create in Google Cloud, then set here and in
 # AppConfig.googleIOSClientID + Info.plist.
 GOOGLE_CLIENT_IDS = "TODO_GOOGLE_IOS_CLIENT_ID"
+SHOP_FEEDS_JSON = "{}"
 
 [ai]
 binding = "AI"
@@ -25,3 +26,8 @@ binding = "AI"
 binding = "DB"
 database_name = "ai-room-makeover"
 database_id = "6fa5bb9c-c274-4c39-89b3-eb6008840621"
+# Shop-this-look affiliate feeds, per country. Empty until programs
+# approve (Noon/Admitad, Awin, CJ — see ../affiliate-research.md).
+# Format: {"SA":{"currency":"SAR","items":[{id,title,price,store,
+# imageURL,linkURL,category,roomTypes,styles}]}} — set as a secret/var
+# when real feeds exist; empty means honest "coming soon" in the app.

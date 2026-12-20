@@ -25,14 +25,29 @@ name taken). Target/scheme: `AIRoomMakeover`.
   merge into the account on sign-in (free credit not doubled).
   Rewarded-ad credit capped at 2/day server-side.
 - **App** — 5 tabs (Home, Explore, My Designs, Premium, Profile),
-  10 room types, 15 styles, palette/lighting/furniture/decor/mood/
+  13 space types (incl. house exterior, garden, balcony), 19 styles
+  (incl. Majlis, Arabic, Moroccan, Andalusian), redesign + virtual
+  staging modes, watermark on free exports (removed by Premium),
+  before/after share card, and "Shop this look" (below), palette/lighting/furniture/decor/mood/
   intensity + free text, photo picker + camera, before/after slider,
   save to Photos/share, local library with rename/delete, StoreKit 2
   (Premium $5.99/mo · $39.99/yr with 50 credits/mo, 20 credits
   $2.99, 100 credits $9.99, support $5.99/$9.99/$15.99), restore,
   Appodeal banner (free only, Home/Explore, never during generation)
   + rewarded, Help/FAQ, delete account, flat arch-and-sofa icon.
-- **Tests** — backend `node --test` 10/10 (free credit, deduct-on-
+- **Shop this look** — `GET /shop?country=&roomType=&style=` on the
+  backend, country-routed (app sends its region; Cloudflare country
+  header is the fallback). Feeds plug in via the `SHOP_FEEDS_JSON`
+  Worker var once affiliate programs approve (Noon/Admitad SA+EG,
+  Awin UK/EU, CJ US/CA — see `affiliate-research.md`): per-country
+  `{currency, items[{id,title,price,store,imageURL,linkURL,category,
+  roomTypes,styles}]}`. Items are validated (https links, real price),
+  filtered by room/style tags, totalled for the "estimated total"
+  line, and shown with the commission disclosure. No feed for a
+  country = honest "coming soon in your country", never fake
+  prices/links. **Backend must be redeployed for /shop + staging +
+  new types/styles to go live.**
+- **Tests** — backend `node --test` 13/13 (free credit, deduct-on-
   success, failure-no-charge, idempotency, purchase grants, rewarded
   cap, email flow + guest merge) against real SQL via node:sqlite.
   Swift files parse-checked (tree-sitter); no Xcode here, so first

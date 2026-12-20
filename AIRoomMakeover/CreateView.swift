@@ -8,6 +8,7 @@ struct CreateView: View {
     @EnvironmentObject var api: APIClient
     @EnvironmentObject var store: DesignStore
     @EnvironmentObject var ads: AdsManager
+    @EnvironmentObject var monetization: MonetizationManager
     @Environment(\.dismiss) private var dismiss
 
     var initialStyle: String?
@@ -58,7 +59,7 @@ struct CreateView: View {
                     Button("Close") { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    CreditBadge(credits: api.availableCredits, premium: api.isPremium)
+                    CreditBadge(credits: api.availableCredits, premium: api.isPremium || monetization.isPremium)
                 }
             }
             .sheet(isPresented: $showCamera) {
@@ -139,6 +140,22 @@ struct CreateView: View {
                     }
                     .padding(10)
                 }
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("What do you need?")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.ink)
+                Picker("Mode", selection: $preferences.mode) {
+                    Text("Redesign").tag("redesign")
+                    Text("Virtual staging").tag("staging")
+                }
+                .pickerStyle(.segmented)
+                Text(preferences.mode == "staging"
+                     ? "For empty rooms: we furnish the space so it looks lived-in — handy for rental and sale listings."
+                     : "Restyle a furnished space in a new look.")
+                    .font(.system(size: 12.5))
+                    .foregroundStyle(Theme.secondary)
+            }
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("Room type")
@@ -314,19 +331,41 @@ struct CreateView: View {
 
             HStack(spacing: 12) {
                 Button {
-                    saveToPhotos(result)
+                    saveToPhotos(ImageExport.watermarked(
+                        result, premium: api.isPremium || monetization.isPremium))
                 } label: {
                     Label("Save image", systemImage: "square.and.arrow.down")
                 }
                 .buttonStyle(PrimaryButtonStyle())
 
                 Button {
-                    shareItem = ShareItem(image: result)
+                    shareItem = ShareItem(image: ImageExport.watermarked(
+                        result, premium: api.isPremium || monetization.isPremium))
                 } label: {
                     Label("Share", systemImage: "square.and.arrow.up")
                 }
                 .buttonStyle(SecondaryButtonStyle())
             }
+
+            Button {
+                shareItem = ShareItem(image: ImageExport.shareCard(
+                    before: photo, after: result,
+                    style: preferences.style, roomType: preferences.roomType,
+                    premium: api.isPremium || monetization.isPremium))
+            } label: {
+                Label("Share before / after card", systemImage: "rectangle.on.rectangle")
+            }
+            .buttonStyle(SecondaryButtonStyle())
+
+            if !api.isPremium && !monetization.isPremium {
+                Text("Free exports carry a small AI Room Makeover mark. "
+                     + "Premium removes it.")
+                    .font(.system(size: 12.5))
+                    .foregroundStyle(Theme.muted)
+            }
+
+            ShopThisLookView(roomType: preferences.roomType,
+                             style: preferences.style)
 
             Button("Generate another design") {
                 self.result = nil
