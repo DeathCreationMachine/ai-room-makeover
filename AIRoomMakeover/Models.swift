@@ -28,6 +28,9 @@ enum Catalog {
         RoomType(name: "Studio apartment", symbol: "building"),
         RoomType(name: "Hallway", symbol: "door.left.hand.open"),
         RoomType(name: "Outdoor space", symbol: "leaf"),
+        RoomType(name: "House exterior", symbol: "house"),
+        RoomType(name: "Garden", symbol: "tree"),
+        RoomType(name: "Balcony & terrace", symbol: "sun.max"),
     ]
 
     static let styles: [DesignStyle] = [
@@ -76,6 +79,18 @@ enum Catalog {
         DesignStyle(name: "Art Deco", summary: "Geometry, velvet and polished metal",
                     swatches: [Color(red: 0.20, green: 0.28, blue: 0.30), Color(red: 0.78, green: 0.64, blue: 0.40), Color(red: 0.92, green: 0.88, blue: 0.80)],
                     symbol: "diamond"),
+        DesignStyle(name: "Majlis", summary: "Low perimeter seating, layered cushions, brass lanterns",
+                    swatches: [Color(red: 0.93, green: 0.88, blue: 0.78), Color(red: 0.55, green: 0.30, blue: 0.24), Color(red: 0.76, green: 0.62, blue: 0.38)],
+                    symbol: "sofa"),
+        DesignStyle(name: "Arabic", summary: "Arched niches, carved screens, geometric tile",
+                    swatches: [Color(red: 0.94, green: 0.89, blue: 0.79), Color(red: 0.38, green: 0.50, blue: 0.52), Color(red: 0.70, green: 0.52, blue: 0.33)],
+                    symbol: "archwindow.open"),
+        DesignStyle(name: "Moroccan", summary: "Zellige tile, lanterns and jewel tones",
+                    swatches: [Color(red: 0.25, green: 0.42, blue: 0.45), Color(red: 0.62, green: 0.28, blue: 0.30), Color(red: 0.92, green: 0.85, blue: 0.70)],
+                    symbol: "lamp.desk"),
+        DesignStyle(name: "Andalusian", summary: "Whitewash, horseshoe arches, glazed tile",
+                    swatches: [Color(red: 0.96, green: 0.94, blue: 0.89), Color(red: 0.45, green: 0.58, blue: 0.62), Color(red: 0.68, green: 0.50, blue: 0.36)],
+                    symbol: "building.columns"),
     ]
 
     static let palettes = ["Warm neutrals", "Cream and oak", "Soft gray", "Earthy tones",

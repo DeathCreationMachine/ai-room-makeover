@@ -57,6 +57,8 @@ struct LibraryView: View {
 
 struct ProjectDetailView: View {
     @EnvironmentObject var store: DesignStore
+    @EnvironmentObject var api: APIClient
+    @EnvironmentObject var monetization: MonetizationManager
     @Environment(\.dismiss) private var dismiss
     let project: DesignProject
     @State private var title: String = ""
@@ -93,7 +95,9 @@ struct ProjectDetailView: View {
                     HStack(spacing: 12) {
                         Button {
                             if let after = store.image(named: project.resultFile) {
-                                UIImageWriteToSavedPhotosAlbum(after, nil, nil, nil)
+                                UIImageWriteToSavedPhotosAlbum(
+                                    ImageExport.watermarked(after, premium: api.isPremium || monetization.isPremium),
+                                    nil, nil, nil)
                             }
                         } label: {
                             Label("Save image", systemImage: "square.and.arrow.down")
@@ -101,13 +105,34 @@ struct ProjectDetailView: View {
                         .buttonStyle(PrimaryButtonStyle())
                         Button {
                             if let after = store.image(named: project.resultFile) {
-                                shareItem = CreateView.ShareItem(image: after)
+                                shareItem = CreateView.ShareItem(
+                                    image: ImageExport.watermarked(
+                                        after, premium: api.isPremium || monetization.isPremium))
                             }
                         } label: {
                             Label("Share", systemImage: "square.and.arrow.up")
                         }
                         .buttonStyle(SecondaryButtonStyle())
                     }
+
+                    Button {
+                        if let before = store.image(named: project.originalFile),
+                           let after = store.image(named: project.resultFile) {
+                            shareItem = CreateView.ShareItem(
+                                image: ImageExport.shareCard(
+                                    before: before, after: after,
+                                    style: project.style,
+                                    roomType: project.roomType,
+                                    premium: api.isPremium || monetization.isPremium))
+                        }
+                    } label: {
+                        Label("Share before / after card",
+                              systemImage: "rectangle.on.rectangle")
+                    }
+                    .buttonStyle(SecondaryButtonStyle())
+
+                    ShopThisLookView(roomType: project.roomType,
+                                     style: project.style)
 
                     Button(role: .destructive) {
                         confirmDelete = true
@@ -160,11 +185,11 @@ struct PremiumView: View {
                         .font(.display(28))
                         .foregroundStyle(Theme.ink)
                     Text("50 design credits every month, every style, "
-                         + "high-quality downloads and no ads.")
+                         + "downloads with no watermark and no ads.")
                         .font(.system(size: 14.5))
                         .foregroundStyle(Theme.secondary)
                     CreditBadge(credits: api.availableCredits,
-                                premium: api.isPremium)
+                                premium: api.isPremium || monetization.isPremium)
                         .padding(.top, 4)
                 }
 
