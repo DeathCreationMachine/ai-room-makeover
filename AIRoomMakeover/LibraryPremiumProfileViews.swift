@@ -394,6 +394,7 @@ struct ProfileView: View {
     @EnvironmentObject var monetization: MonetizationManager
     @State private var showAuth = false
     @State private var confirmDelete = false
+    @AppStorage("appearance") private var appearanceRaw = Appearance.system.rawValue
 
     var body: some View {
         NavigationStack {
@@ -442,6 +443,16 @@ struct ProfileView: View {
                     Link("Manage subscription",
                          destination: URL(string:
                             "https://apps.apple.com/account/subscriptions")!)
+                }
+
+                Section("Appearance") {
+                    Picker("Appearance", selection: $appearanceRaw) {
+                        ForEach(Appearance.allCases) { option in
+                            Text(option.label).tag(option.rawValue)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
                 }
 
                 Section("Help") {

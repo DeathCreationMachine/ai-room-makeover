@@ -156,7 +156,9 @@ struct BeforeAfterSlider: View {
                     .shadow(color: .black.opacity(0.25), radius: 3)
                 Image(systemName: "arrow.left.and.right")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Theme.ink)
+                    // Fixed dark: the handle circle is always white,
+                    // even in dark mode where Theme.ink turns cream.
+                    .foregroundStyle(Color(red: 0.161, green: 0.141, blue: 0.122))
                     .padding(8)
                     .background(Color.white)
                     .clipShape(Circle())
@@ -249,6 +251,7 @@ struct CameraPicker: UIViewControllerRepresentable {
 struct AuthSheet: View {
     @EnvironmentObject var auth: AuthManager
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
     @State private var email = ""
     @State private var password = ""
     @State private var isRegistering = false
@@ -267,7 +270,7 @@ struct AuthSheet: View {
                     } onCompletion: { result in
                         auth.handleApple(result)
                     }
-                    .signInWithAppleButtonStyle(.black)
+                    .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
                     .frame(height: 50)
                     .clipShape(RoundedRectangle(cornerRadius: Theme.controlRadius))
 

@@ -12,6 +12,7 @@ struct AIRoomMakeoverApp: App {
     @StateObject private var monetization = MonetizationManager()
     @StateObject private var ads = AdsManager()
     @Environment(\.scenePhase) private var scenePhase
+    @AppStorage("appearance") private var appearanceRaw = Appearance.system.rawValue
 
     var body: some Scene {
         WindowGroup {
@@ -22,7 +23,8 @@ struct AIRoomMakeoverApp: App {
                 .environmentObject(monetization)
                 .environmentObject(ads)
                 .tint(Theme.accent)
-                .preferredColorScheme(.light)
+                .preferredColorScheme(
+                    Appearance(rawValue: appearanceRaw)?.colorScheme)
                 .onOpenURL { url in
                     #if canImport(GoogleSignIn)
                     GIDSignIn.sharedInstance.handle(url)
