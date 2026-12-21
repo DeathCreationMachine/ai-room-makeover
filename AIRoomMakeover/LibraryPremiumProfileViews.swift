@@ -433,7 +433,7 @@ struct ProfileView: View {
                     HStack {
                         Text("Premium")
                         Spacer()
-                        Text(api.isPremium ? "Active" : "Not active")
+                        Text(api.isPremium || monetization.isPremium ? "Active" : "Not active")
                             .foregroundStyle(Theme.secondary)
                     }
                     Button("Restore purchases") {
@@ -496,8 +496,7 @@ struct HelpView: View {
          + "the design finishes successfully — failed designs are free."),
         ("What do I get for free?",
          "Every new user gets one free design. After that, Premium "
-         + "includes 50 credits a month, credit packs add more, and "
-         + "free users can earn a credit by watching an ad (daily limit)."),
+         + "includes 50 credits a month and credit packs add more."),
         ("Will the AI keep my room's layout?",
          "The AI is instructed to preserve walls, windows, doors and "
          + "camera perspective, and restyle furniture, colors and light. "

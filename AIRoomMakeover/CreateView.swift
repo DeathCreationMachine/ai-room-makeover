@@ -101,6 +101,9 @@ struct CreateView: View {
                     if let data = try? await item.loadTransferable(type: Data.self),
                        let image = UIImage(data: data) {
                         photo = image
+                        errorMessage = nil
+                    } else {
+                        errorMessage = "That photo could not be loaded. Try another photo."
                     }
                 }
             }

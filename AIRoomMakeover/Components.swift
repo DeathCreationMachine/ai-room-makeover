@@ -271,6 +271,7 @@ struct AuthSheet: View {
                     .frame(height: 50)
                     .clipShape(RoundedRectangle(cornerRadius: Theme.controlRadius))
 
+                    if AppConfig.googleConfigured {
                     Button {
                         auth.signInWithGoogle()
                     } label: {
@@ -280,6 +281,7 @@ struct AuthSheet: View {
                         }
                     }
                     .buttonStyle(SecondaryButtonStyle())
+                    }
 
                     HStack(spacing: 12) {
                         Rectangle().fill(Theme.line).frame(height: 1)
