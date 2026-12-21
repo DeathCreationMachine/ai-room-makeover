@@ -58,8 +58,6 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>NSUserTrackingUsageDescription</key>
-	<string>Your advertising identifier is used to show more relevant ads and measure ad performance. You can decline and still design.</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>
