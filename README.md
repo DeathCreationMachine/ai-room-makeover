@@ -47,6 +47,18 @@ name taken). Target/scheme: `AIRoomMakeover`.
   country = honest "coming soon in your country", never fake
   prices/links. **Backend must be redeployed for /shop + staging +
   new types/styles to go live.**
+- **Arabic in-app (next version only — NOT in in-review build 113)** —
+  `AIRoomMakeover/Localization.swift`: in-code EN/AR table (276 keys:
+  UI, errors, FAQ, 13 room types, 19 styles + summaries, 28 preference
+  options), default follows iPhone/per-app language
+  (`Locale.preferredLanguages`, Arabic → Arabic + RTL first launch),
+  manual System/English/العربية override in Profile. Canonical
+  room/style/option values stay English in state/storage/backend;
+  only display is localized. `ar` in knownRegions +
+  CFBundleLocalizations [en, ar]. Static-verified only (key/placeholder
+  parity, plist/JSON, brace balance); compile happens in CI on the
+  next build. Shop feed item titles/disclosure still come from the
+  backend in its language.
 - **Tests** — backend `node --test` 13/13 (free credit, deduct-on-
   success, failure-no-charge, idempotency, purchase grants, rewarded
   cap, email flow + guest merge) against real SQL via node:sqlite.
@@ -104,10 +116,13 @@ at paid rates — margins are fine; the free cap is the launch limit.
 8. **Old Decor AI backend** — Worker `decor-ai-api` + D1 `decor-ai`
    still exist from the pre-rename deploy (test data only). Delete
    when convenient; nothing points at them.
-9. **Explore imagery** — style cards are flat material swatches +
-   icons, labelled previews. No fake before/after examples.
-   Real example transformations can be generated later with the
-   live model and bundled.
+9. **Explore imagery** — real bundled before/after example
+   (same room, Scandinavian + Luxury live-model outputs) with
+   drag slider + try-style CTA; style cards remain labelled
+   material previews. Next-version only, not in review build 113.
+   Paywall shows benefit checklist, yearly monthly-equivalent +
+   savings and per-design pack prices from live StoreKit prices
+   only (hidden until products load).
 
 ## Layout
 
