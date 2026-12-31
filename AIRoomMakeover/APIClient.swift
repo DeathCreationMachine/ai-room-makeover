@@ -9,25 +9,27 @@ enum APIError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .insufficientCredits:
-            return "You are out of credits. Add credits or go Premium to keep designing."
+            return L.t("error.outOfCredits")
         case .network:
-            return "Could not reach AI Room Makeover. Check your connection and try again."
+            return L.t("error.network")
         case .server(let code):
             switch code {
             case "ai_capacity":
-                return "Design service is at capacity for now. Your credit was not used. Try again later."
+                return L.t("error.capacity")
             case "ai_failure":
-                return "The design could not be generated. Your credit was not used."
+                return L.t("error.aiFailure")
+            case "prompt_blocked":
+                return L.t("error.promptBlocked")
             case "rate_limited":
-                return "Too many designs in a short time. Wait a bit and try again."
+                return L.t("error.rateLimited")
             case "rewarded_cap_reached":
-                return "You have reached today's rewarded-ad limit."
+                return L.t("error.rewardedCap")
             case "already_completed":
-                return "This design already finished. Check My Designs."
+                return L.t("error.alreadyCompleted")
             case "generation_in_progress":
-                return "This design is still generating."
+                return L.t("error.inProgress")
             default:
-                return "Something went wrong. Your credit was not used."
+                return L.t("error.generic")
             }
         }
     }
@@ -174,7 +176,7 @@ final class APIClient: ObservableObject {
                                   available: response.available,
                                   premium: response.premium,
                                   premiumUntil: response.premiumUntil)
-            message = "One credit added."
+            message = L.t("api.creditAdded")
         } catch let error as APIError {
             message = error.errorDescription
         } catch {
@@ -203,6 +205,28 @@ final class APIClient: ObservableObject {
             return try JSONDecoder().decode(ShopResponse.self, from: data)
         } catch {
             return nil
+        }
+    }
+
+    /// Report a generated design for developer review (Guideline 1.2).
+    /// No photo is sent with a report. Returns true when the server
+    /// stored the report.
+    func reportDesign(reason: String, details: String,
+                      roomType: String, style: String) async -> Bool {
+        struct ReportResponse: Decodable { let ok: Bool; let reportId: String? }
+        let body: [String: Any] = [
+            "device": DeviceIdentity.id,
+            "reason": reason,
+            "details": details,
+            "roomType": roomType,
+            "style": style,
+        ]
+        do {
+            let response: ReportResponse = try await request(
+                "/report", method: "POST", body: body)
+            return response.ok
+        } catch {
+            return false
         }
     }
 

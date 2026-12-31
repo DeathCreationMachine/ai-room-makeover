@@ -2,9 +2,12 @@ import Foundation
 import SwiftUI
 
 struct RoomType: Identifiable, Hashable {
+    /// Canonical English name (state/storage/backend); display via
+    /// `localizedName`.
     let name: String
     let symbol: String
     var id: String { name }
+    var localizedName: String { L.catalog(name) }
 }
 
 struct DesignStyle: Identifiable, Hashable {
@@ -14,6 +17,8 @@ struct DesignStyle: Identifiable, Hashable {
     let swatches: [Color]
     let symbol: String
     var id: String { name }
+    var localizedName: String { L.catalog(name) }
+    var localizedSummary: String { L.styleSummary(name) }
 }
 
 enum Catalog {

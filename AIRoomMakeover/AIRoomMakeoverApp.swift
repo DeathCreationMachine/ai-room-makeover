@@ -11,6 +11,7 @@ struct AIRoomMakeoverApp: App {
     @StateObject private var store = DesignStore()
     @StateObject private var monetization = MonetizationManager()
     @StateObject private var ads = AdsManager()
+    @StateObject private var language = LanguageManager()
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage("appearance") private var appearanceRaw = Appearance.system.rawValue
 
@@ -22,6 +23,8 @@ struct AIRoomMakeoverApp: App {
                 .environmentObject(store)
                 .environmentObject(monetization)
                 .environmentObject(ads)
+                .environmentObject(language)
+                .environment(\.layoutDirection, language.lang.layoutDirection)
                 .tint(Theme.accent)
                 .preferredColorScheme(
                     Appearance(rawValue: appearanceRaw)?.colorScheme)
@@ -62,18 +65,20 @@ struct AIRoomMakeoverApp: App {
 }
 
 struct RootView: View {
+    @EnvironmentObject var lang: LanguageManager
+
     var body: some View {
         TabView {
             HomeView()
-                .tabItem { Label("Home", systemImage: "house") }
+                .tabItem { Label(lang.t("tab.home"), systemImage: "house") }
             ExploreView()
-                .tabItem { Label("Explore", systemImage: "safari") }
+                .tabItem { Label(lang.t("tab.explore"), systemImage: "safari") }
             LibraryView()
-                .tabItem { Label("My Designs", systemImage: "photo.stack") }
+                .tabItem { Label(lang.t("tab.myDesigns"), systemImage: "photo.stack") }
             NavigationStack { PremiumView() }
-                .tabItem { Label("Premium", systemImage: "crown") }
+                .tabItem { Label(lang.t("tab.premium"), systemImage: "crown") }
             ProfileView()
-                .tabItem { Label("Profile", systemImage: "person.crop.circle") }
+                .tabItem { Label(lang.t("tab.profile"), systemImage: "person.crop.circle") }
         }
     }
 }
