@@ -29,7 +29,7 @@
 		7FB9F10BB470EDC266F2AC32 /* AppodealAppLovinAdapter in Frameworks */ = {isa = PBXBuildFile; productRef = 558A77F8F90308CBF5DFE85F /* AppodealAppLovinAdapter */; };
 		33B2B3CCC3CDBAF2B50447C9 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = B4B30C052F33B3667B632B54 /* GoogleSignIn */; };
 		067EFEF7418D38BFF67366FF /* ShopShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = D050DD9B64A679E7C5E00618 /* ShopShare.swift */; };
-A1B2C3D4E5F60718293A4B5C /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* Localization.swift */ };
+		A1B2C3D4E5F60718293A4B5C /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* Localization.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
