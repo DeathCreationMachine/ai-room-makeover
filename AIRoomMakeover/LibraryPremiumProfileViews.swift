@@ -4,6 +4,7 @@ import UIKit
 // MARK: - My Designs
 
 struct LibraryView: View {
+    @EnvironmentObject var lang: LanguageManager
     @EnvironmentObject var store: DesignStore
     @State private var selected: DesignProject?
 
@@ -18,11 +19,10 @@ struct LibraryView: View {
                         Image(systemName: "photo.stack")
                             .font(.system(size: 34, weight: .light))
                             .foregroundStyle(Theme.muted)
-                        Text("No designs yet")
+                        Text(lang.t("library.emptyTitle"))
                             .font(.system(size: 17, weight: .semibold))
                             .foregroundStyle(Theme.ink)
-                        Text("Your redesigned rooms will live here, "
-                             + "with the original photo beside each one.")
+                        Text(lang.t("library.emptyBody"))
                             .font(.system(size: 14))
                             .foregroundStyle(Theme.secondary)
                             .multilineTextAlignment(.center)
@@ -46,7 +46,7 @@ struct LibraryView: View {
                 }
             }
             .background(Theme.background)
-            .navigationTitle("My Designs")
+            .navigationTitle(lang.t("tab.myDesigns"))
             .navigationBarTitleDisplayMode(.inline)
             .sheet(item: $selected) { project in
                 ProjectDetailView(project: project)
@@ -56,6 +56,7 @@ struct LibraryView: View {
 }
 
 struct ProjectDetailView: View {
+    @EnvironmentObject var lang: LanguageManager
     @EnvironmentObject var store: DesignStore
     @EnvironmentObject var api: APIClient
     @EnvironmentObject var monetization: MonetizationManager
@@ -64,6 +65,7 @@ struct ProjectDetailView: View {
     @State private var title: String = ""
     @State private var confirmDelete = false
     @State private var shareItem: CreateView.ShareItem?
+    @State private var showReport = false
 
     var body: some View {
         NavigationStack {
@@ -76,16 +78,18 @@ struct ProjectDetailView: View {
                                          contentMode: .fit)
                             .frame(maxHeight: 440)
                     }
-                    Text("\(project.style) · \(project.roomType)")
+                    Text(lang.f("library.subtitle",
+                                lang.catalog(project.style),
+                                lang.catalog(project.roomType)))
                         .font(.system(size: 13.5))
                         .foregroundStyle(Theme.secondary)
 
-                    TextField("Design name", text: $title)
+                    TextField(lang.t("library.designName"), text: $title)
                         .padding(12)
                         .background(Theme.surface)
                         .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.line))
                         .clipShape(RoundedRectangle(cornerRadius: 10))
-                    Button("Rename") {
+                    Button(lang.t("library.rename")) {
                         store.rename(project, to: title)
                     }
                     .buttonStyle(SecondaryButtonStyle())
@@ -100,7 +104,7 @@ struct ProjectDetailView: View {
                                     nil, nil, nil)
                             }
                         } label: {
-                            Label("Save image", systemImage: "square.and.arrow.down")
+                            Label(lang.t("common.saveImage"), systemImage: "square.and.arrow.down")
                         }
                         .buttonStyle(PrimaryButtonStyle())
                         Button {
@@ -110,7 +114,7 @@ struct ProjectDetailView: View {
                                         after, premium: api.isPremium || monetization.isPremium))
                             }
                         } label: {
-                            Label("Share", systemImage: "square.and.arrow.up")
+                            Label(lang.t("common.share"), systemImage: "square.and.arrow.up")
                         }
                         .buttonStyle(SecondaryButtonStyle())
                     }
@@ -126,7 +130,7 @@ struct ProjectDetailView: View {
                                     premium: api.isPremium || monetization.isPremium))
                         }
                     } label: {
-                        Label("Share before / after card",
+                        Label(lang.t("common.shareCard"),
                               systemImage: "rectangle.on.rectangle")
                     }
                     .buttonStyle(SecondaryButtonStyle())
@@ -134,10 +138,18 @@ struct ProjectDetailView: View {
                     ShopThisLookView(roomType: project.roomType,
                                      style: project.style)
 
+                    Button {
+                        showReport = true
+                    } label: {
+                        Label(lang.t("common.reportDesign"), systemImage: "flag")
+                    }
+                    .font(.system(size: 14.5, weight: .medium))
+                    .frame(maxWidth: .infinity)
+
                     Button(role: .destructive) {
                         confirmDelete = true
                     } label: {
-                        Label("Delete design", systemImage: "trash")
+                        Label(lang.t("library.deleteDesign"), systemImage: "trash")
                     }
                     .font(.system(size: 14.5, weight: .medium))
                     .frame(maxWidth: .infinity)
@@ -150,21 +162,25 @@ struct ProjectDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }
+                    Button(lang.t("common.close")) { dismiss() }
                 }
             }
             .onAppear { title = project.title }
-            .confirmationDialog("Delete this design?",
+            .confirmationDialog(lang.t("library.deleteConfirm"),
                                 isPresented: $confirmDelete,
                                 titleVisibility: .visible) {
-                Button("Delete", role: .destructive) {
+                Button(lang.t("common.delete"), role: .destructive) {
                     store.delete(project)
                     dismiss()
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(lang.t("common.cancel"), role: .cancel) {}
             }
             .sheet(item: $shareItem) { item in
                 ShareSheet(image: item.image)
+            }
+            .sheet(isPresented: $showReport) {
+                ReportDesignView(roomType: project.roomType,
+                                 style: project.style)
             }
         }
     }
@@ -173,6 +189,7 @@ struct ProjectDetailView: View {
 // MARK: - Premium
 
 struct PremiumView: View {
+    @EnvironmentObject var lang: LanguageManager
     @EnvironmentObject var api: APIClient
     @EnvironmentObject var monetization: MonetizationManager
     @EnvironmentObject var ads: AdsManager
@@ -181,51 +198,57 @@ struct PremiumView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("AI Room Makeover Premium")
+                    Text(lang.t("premium.title"))
                         .font(.display(28))
                         .foregroundStyle(Theme.ink)
-                    Text("50 design credits every month, every style, "
-                         + "downloads with no watermark and no ads.")
+                    Text(lang.t("premium.body"))
                         .font(.system(size: 14.5))
                         .foregroundStyle(Theme.secondary)
                     CreditBadge(credits: api.availableCredits,
                                 premium: api.isPremium || monetization.isPremium)
                         .padding(.top, 4)
+                    VStack(alignment: .leading, spacing: 7) {
+                        ForEach(["premium.benefit1", "premium.benefit2",
+                                 "premium.benefit3"], id: \.self) { key in
+                            Label(lang.t(key), systemImage: "checkmark.circle.fill")
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundStyle(Theme.ink)
+                        }
+                    }
+                    .padding(.top, 6)
                 }
 
                 planCard(
                     productID: ProductID.premiumYearly,
-                    title: "Yearly",
-                    detail: "50 credits a month · best value",
-                    badge: "Best value")
+                    title: lang.t("premium.yearly"),
+                    detail: yearlyDetail,
+                    badge: monetization.yearlySavingsPercent().map {
+                        lang.f("premium.save", "\($0)")
+                    } ?? lang.t("premium.bestValue"))
                 planCard(
                     productID: ProductID.premiumMonthly,
-                    title: "Monthly",
-                    detail: "50 credits a month",
+                    title: lang.t("premium.monthly"),
+                    detail: lang.t("premium.detailMonthly"),
                     badge: nil)
 
-                Text("Subscriptions renew automatically unless cancelled at "
-                     + "least 24 hours before the period ends. Manage or cancel "
-                     + "anytime in your Apple Account subscription settings. "
-                     + "Payment is charged to your Apple Account.")
+                Text(lang.t("premium.renewal"))
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.muted)
 
                 VStack(alignment: .leading, spacing: 12) {
-                    SectionTitle(text: "Credit packs")
-                    Text("One credit per design. Packs never expire and "
-                         + "work with or without Premium.")
+                    SectionTitle(text: lang.t("premium.creditPacks"))
+                    Text(lang.t("premium.packsBody"))
                         .font(.system(size: 13.5))
                         .foregroundStyle(Theme.secondary)
-                    packRow(productID: ProductID.credits20, title: "20 credits")
-                    packRow(productID: ProductID.credits100, title: "100 credits")
+                    packRow(productID: ProductID.credits20, title: lang.t("premium.pack20"), credits: 20)
+                    packRow(productID: ProductID.credits100, title: lang.t("premium.pack100"), credits: 100, popular: true)
                     if ads.adsEnabled {
                         Button {
                             ads.showRewarded {
                                 Task { await api.claimRewardedCredit() }
                             }
                         } label: {
-                            Label("Watch an ad for 1 credit",
+                            Label(lang.t("create.watchAd"),
                                   systemImage: "play.rectangle")
                         }
                         .buttonStyle(SecondaryButtonStyle())
@@ -236,14 +259,14 @@ struct PremiumView: View {
 
                 supportSection
 
-                Button("Restore purchases") {
+                Button(lang.t("common.restorePurchases")) {
                     Task { await monetization.restore() }
                 }
                 .buttonStyle(SecondaryButtonStyle())
 
                 HStack(spacing: 20) {
-                    Link("Terms of Use", destination: AppConfig.termsURL)
-                    Link("Privacy Policy", destination: AppConfig.privacyURL)
+                    Link(lang.t("common.terms"), destination: AppConfig.termsURL)
+                    Link(lang.t("common.privacy"), destination: AppConfig.privacyURL)
                 }
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(Theme.accentDark)
@@ -262,12 +285,19 @@ struct PremiumView: View {
             .padding(Theme.pagePadding)
         }
         .background(Theme.background)
-        .navigationTitle("Premium")
+        .navigationTitle(lang.t("tab.premium"))
         .navigationBarTitleDisplayMode(.inline)
         .task {
             await api.refreshCredits()
             await monetization.loadProducts()
         }
+    }
+
+    private var yearlyDetail: String {
+        if let equivalent = monetization.yearlyMonthlyEquivalentText() {
+            return lang.f("premium.yearlyEquivalent", equivalent)
+        }
+        return lang.t("premium.detailYearly")
     }
 
     private func planCard(productID: String, title: String,
@@ -301,7 +331,7 @@ struct PremiumView: View {
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(Theme.ink)
                     Text(productID == ProductID.premiumYearly
-                         ? "per year" : "per month")
+                         ? lang.t("premium.perYear") : lang.t("premium.perMonth"))
                         .font(.system(size: 11.5))
                         .foregroundStyle(Theme.muted)
                 }
@@ -319,7 +349,7 @@ struct PremiumView: View {
         .disabled(monetization.isWorking)
     }
 
-    private func packRow(productID: String, title: String) -> some View {
+    private func packRow(productID: String, title: String, credits: Int, popular: Bool = false) -> some View {
         Button {
             Task { await monetization.purchase(productID) }
         } label: {
@@ -327,9 +357,27 @@ struct PremiumView: View {
                 Image(systemName: "sparkles")
                     .foregroundStyle(Theme.accent)
                     .frame(width: 24)
-                Text(title)
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(Theme.ink)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 7) {
+                        Text(title)
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundStyle(Theme.ink)
+                        if popular {
+                            Text(lang.t("premium.mostPopular"))
+                                .font(.system(size: 10.5, weight: .semibold))
+                                .foregroundStyle(Color.white)
+                                .padding(.horizontal, 6)
+                                .frame(height: 18)
+                                .background(Theme.accent)
+                                .clipShape(RoundedRectangle(cornerRadius: 5))
+                        }
+                    }
+                    if let per = monetization.perCreditText(for: productID, credits: credits) {
+                        Text(lang.f("premium.perCredit", per))
+                            .font(.system(size: 12))
+                            .foregroundStyle(Theme.secondary)
+                    }
+                }
                 Spacer()
                 Text(monetization.priceText(for: productID))
                     .font(.system(size: 15, weight: .semibold))
@@ -346,16 +394,14 @@ struct PremiumView: View {
 
     private var supportSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionTitle(text: "Support AI Room Makeover")
-            Text("Enjoying AI Room Makeover? Support our journey and help us make "
-                 + "interior design more accessible to everyone. Support "
-                 + "purchases are voluntary and separate from Premium.")
+            SectionTitle(text: lang.t("premium.supportTitle"))
+            Text(lang.t("premium.supportBody"))
                 .font(.system(size: 13.5))
                 .foregroundStyle(Theme.secondary)
             HStack(spacing: 12) {
-                supportCard(productID: ProductID.supportSmall, title: "Small")
-                supportCard(productID: ProductID.supportMedium, title: "Medium")
-                supportCard(productID: ProductID.supportBig, title: "Big")
+                supportCard(productID: ProductID.supportSmall, title: lang.t("premium.small"))
+                supportCard(productID: ProductID.supportMedium, title: lang.t("premium.medium"))
+                supportCard(productID: ProductID.supportBig, title: lang.t("premium.big"))
             }
         }
     }
@@ -389,6 +435,7 @@ struct PremiumView: View {
 // MARK: - Profile + Help
 
 struct ProfileView: View {
+    @EnvironmentObject var lang: LanguageManager
     @EnvironmentObject var auth: AuthManager
     @EnvironmentObject var api: APIClient
     @EnvironmentObject var monetization: MonetizationManager
@@ -411,42 +458,41 @@ struct ProfileView: View {
                         .padding(.vertical, 4)
                     } else {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("Designing as a guest")
+                            Text(lang.t("profile.guestTitle"))
                                 .font(.system(size: 16, weight: .semibold))
-                            Text("Sign in to keep credits and Premium "
-                                 + "attached to your account.")
+                            Text(lang.t("profile.guestBody"))
                                 .font(.system(size: 13))
                                 .foregroundStyle(Theme.secondary)
-                            Button("Sign in") { showAuth = true }
+                            Button(lang.t("common.signIn")) { showAuth = true }
                                 .buttonStyle(PrimaryButtonStyle())
                         }
                         .padding(.vertical, 4)
                     }
                 }
 
-                Section("Your plan") {
+                Section(lang.t("profile.yourPlan")) {
                     HStack {
-                        Text("Credits")
+                        Text(lang.t("profile.credits"))
                         Spacer()
                         Text("\(api.availableCredits)")
                             .foregroundStyle(Theme.secondary)
                     }
                     HStack {
-                        Text("Premium")
+                        Text(lang.t("tab.premium"))
                         Spacer()
-                        Text(api.isPremium || monetization.isPremium ? "Active" : "Not active")
+                        Text(api.isPremium || monetization.isPremium ? lang.t("common.active") : lang.t("common.notActive"))
                             .foregroundStyle(Theme.secondary)
                     }
-                    Button("Restore purchases") {
+                    Button(lang.t("common.restorePurchases")) {
                         Task { await monetization.restore() }
                     }
-                    Link("Manage subscription",
+                    Link(lang.t("common.manageSubscription"),
                          destination: URL(string:
                             "https://apps.apple.com/account/subscriptions")!)
                 }
 
-                Section("Appearance") {
-                    Picker("Appearance", selection: $appearanceRaw) {
+                Section(lang.t("profile.appearance")) {
+                    Picker(lang.t("profile.appearance"), selection: $appearanceRaw) {
                         ForEach(Appearance.allCases) { option in
                             Text(option.label).tag(option.rawValue)
                         }
@@ -455,16 +501,27 @@ struct ProfileView: View {
                     .labelsHidden()
                 }
 
-                Section("Help") {
-                    NavigationLink("Help and support") { HelpView() }
-                    Link("Privacy Policy", destination: AppConfig.privacyURL)
-                    Link("Terms of Use", destination: AppConfig.termsURL)
+                Section(lang.t("profile.language")) {
+                    Picker(lang.t("profile.language"),
+                           selection: $lang.pref) {
+                        ForEach(LanguagePref.allCases) { option in
+                            Text(option.label).tag(option)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                }
+
+                Section(lang.t("profile.help")) {
+                    NavigationLink(lang.t("profile.helpSupport")) { HelpView() }
+                    Link(lang.t("common.privacy"), destination: AppConfig.privacyURL)
+                    Link(lang.t("common.terms"), destination: AppConfig.termsURL)
                 }
 
                 if auth.user != nil {
                     Section {
-                        Button("Sign out") { auth.signOut() }
-                        Button("Delete account", role: .destructive) {
+                        Button(lang.t("profile.signOut")) { auth.signOut() }
+                        Button(lang.t("profile.deleteAccount"), role: .destructive) {
                             confirmDelete = true
                         }
                     }
@@ -480,18 +537,16 @@ struct ProfileView: View {
             }
             .scrollContentBackground(.hidden)
             .background(Theme.background)
-            .navigationTitle("Profile")
+            .navigationTitle(lang.t("tab.profile"))
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showAuth) { AuthSheet() }
             .confirmationDialog(
-                "Delete your account? Credits, Premium status on our "
-                + "server and generation history are removed. Saved "
-                + "designs on this device stay.",
+                lang.t("profile.deleteConfirm"),
                 isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Delete account", role: .destructive) {
+                Button(lang.t("profile.deleteAccount"), role: .destructive) {
                     Task { _ = await auth.deleteAccount() }
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(lang.t("common.cancel"), role: .cancel) {}
             }
             .task { await api.refreshCredits() }
         }
@@ -499,62 +554,47 @@ struct ProfileView: View {
 }
 
 struct HelpView: View {
+    @EnvironmentObject var lang: LanguageManager
     @EnvironmentObject var monetization: MonetizationManager
 
+    /// (question key, answer key)
     private let faqs: [(String, String)] = [
-        ("How many credits does a design cost?",
-         "One credit per generated design. A credit is only used when "
-         + "the design finishes successfully — failed designs are free."),
-        ("What do I get for free?",
-         "Every new user gets one free design. After that, Premium "
-         + "includes 50 credits a month and credit packs add more."),
-        ("Will the AI keep my room's layout?",
-         "The AI is instructed to preserve walls, windows, doors and "
-         + "camera perspective, and restyle furniture, colors and light. "
-         + "Results are design inspiration, not architectural plans."),
-        ("Where are my photos stored?",
-         "Your original and redesigned images stay on your device. "
-         + "The photo you submit is sent to our design service to "
-         + "generate the redesign and is not stored on the server."),
-        ("How do subscriptions renew?",
-         "Premium renews automatically unless cancelled at least 24 "
-         + "hours before the period ends. Manage or cancel in your "
-         + "Apple Account subscription settings."),
-        ("How do refunds work?",
-         "Purchases are handled by Apple. Request a refund at "
-         + "reportaproblem.apple.com."),
+        ("faq1.q", "faq1.a"), ("faq2.q", "faq2.a"),
+        ("faq3.q", "faq3.a"), ("faq4.q", "faq4.a"),
+        ("faq5.q", "faq5.a"), ("faq6.q", "faq6.a"),
+        ("faq7.q", "faq7.a"),
     ]
 
     var body: some View {
         List {
-            Section("Frequently asked questions") {
+            Section(lang.t("help.faq")) {
                 ForEach(faqs, id: \.0) { faq in
-                    DisclosureGroup(faq.0) {
-                        Text(faq.1)
+                    DisclosureGroup(lang.t(faq.0)) {
+                        Text(lang.t(faq.1))
                             .font(.system(size: 14))
                             .foregroundStyle(Theme.secondary)
                     }
                 }
             }
-            Section("Contact") {
-                Link("Email support",
+            Section(lang.t("help.contact")) {
+                Link(lang.t("help.emailSupport"),
                      destination: URL(string: "mailto:\(AppConfig.supportEmail)")!)
-                Link("Support page", destination: AppConfig.supportURL)
-                Button("Restore purchases") {
+                Link(lang.t("help.supportPage"), destination: AppConfig.supportURL)
+                Button(lang.t("common.restorePurchases")) {
                     Task { await monetization.restore() }
                 }
-                Link("Manage subscription",
+                Link(lang.t("common.manageSubscription"),
                      destination: URL(string:
                         "https://apps.apple.com/account/subscriptions")!)
             }
-            Section("Legal") {
-                Link("Privacy Policy", destination: AppConfig.privacyURL)
-                Link("Terms of Use", destination: AppConfig.termsURL)
+            Section(lang.t("help.legal")) {
+                Link(lang.t("common.privacy"), destination: AppConfig.privacyURL)
+                Link(lang.t("common.terms"), destination: AppConfig.termsURL)
             }
         }
         .scrollContentBackground(.hidden)
         .background(Theme.background)
-        .navigationTitle("Help and support")
+        .navigationTitle(lang.t("profile.helpSupport"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }

@@ -1,6 +1,8 @@
 import SwiftUI
+import UIKit
 
 struct HomeView: View {
+    @EnvironmentObject var lang: LanguageManager
     @EnvironmentObject var api: APIClient
     @EnvironmentObject var store: DesignStore
     @State private var showCreate = false
@@ -31,6 +33,7 @@ struct HomeView: View {
                     CreditBadge(credits: api.availableCredits,
                                 premium: api.isPremium)
                 }
+                .bareToolbarItem
             }
             .safeAreaInset(edge: .bottom) { AdBannerSlot() }
             .sheet(isPresented: $showCreate) {
@@ -42,13 +45,13 @@ struct HomeView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("See your room,\nredesigned")
+            Text(lang.t("home.headline"))
                 .font(.display(32))
                 .foregroundStyle(Theme.ink)
             Text(api.availableCredits > 0
-                 ? "Upload a photo and pick a style. You have "
-                   + "\(api.availableCredits) credit\(api.availableCredits == 1 ? "" : "s") ready."
-                 : "Upload a photo and pick a style to redesign any room.")
+                 ? lang.f("home.subtitleCredits",
+                          L.creditsText(api.availableCredits))
+                 : lang.t("home.subtitle"))
                 .font(.system(size: 14.5))
                 .foregroundStyle(Theme.secondary)
         }
@@ -77,15 +80,14 @@ struct HomeView: View {
                     .padding(12)
             }
 
-            Text("Redesign a room")
+            Text(lang.t("home.redesignTitle"))
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(Theme.ink)
-            Text("The AI keeps your walls, windows and layout, and restyles "
-                 + "the furniture, colors and light.")
+            Text(lang.t("home.redesignBody"))
                 .font(.system(size: 14))
                 .foregroundStyle(Theme.secondary)
 
-            Button("Start designing") {
+            Button(lang.t("home.start")) {
                 createStyle = nil
                 showCreate = true
             }
@@ -99,7 +101,7 @@ struct HomeView: View {
 
     private var featuredStyles: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionTitle(text: "Featured styles")
+            SectionTitle(text: lang.t("home.featured"))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
                     ForEach(Catalog.styles.prefix(6)) { style in
@@ -118,7 +120,7 @@ struct HomeView: View {
 
     private var recentProjects: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionTitle(text: "Recent designs")
+            SectionTitle(text: lang.t("home.recent"))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
                     ForEach(store.projects.prefix(8)) { project in
@@ -158,9 +160,11 @@ struct ProjectThumb: View {
 }
 
 struct ExploreView: View {
+    @EnvironmentObject var lang: LanguageManager
     @EnvironmentObject var api: APIClient
     @State private var createStyle: String?
     @State private var showCreate = false
+    @State private var exampleStyle = "Scandinavian"
 
     private let columns = [GridItem(.flexible(), spacing: 12),
                            GridItem(.flexible(), spacing: 12)]
@@ -169,13 +173,14 @@ struct ExploreView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("Find a direction for your room")
+                    Text(lang.t("explore.headline"))
                         .font(.display(26))
                         .foregroundStyle(Theme.ink)
-                    Text("Style previews show each look's materials and palette. "
-                         + "Tap one to design your room in it.")
+                    Text(lang.t("explore.body"))
                         .font(.system(size: 14))
                         .foregroundStyle(Theme.secondary)
+
+                    exampleSection
 
                     LazyVGrid(columns: columns, spacing: 12) {
                         ForEach(Catalog.styles) { style in
@@ -190,18 +195,50 @@ struct ExploreView: View {
                 .padding(Theme.pagePadding)
             }
             .background(Theme.background)
-            .navigationTitle("Explore")
+            .navigationTitle(lang.t("tab.explore"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     CreditBadge(credits: api.availableCredits,
                                 premium: api.isPremium)
                 }
+                .bareToolbarItem
             }
             .safeAreaInset(edge: .bottom) { AdBannerSlot() }
             .sheet(isPresented: $showCreate) {
                 CreateView(initialStyle: createStyle)
             }
         }
+    }
+
+    /// Real generated examples (same input room, live model output,
+    /// bundled) — not stock photos and not fake transformations.
+    private var exampleSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionTitle(text: lang.t("explore.exampleTitle"))
+            if let before = UIImage(named: "ExampleBefore"),
+               let after = UIImage(named: exampleStyle == "Luxury"
+                                    ? "ExampleLuxury" : "ExampleScandinavian") {
+                BeforeAfterSlider(before: before, after: after)
+                    .aspectRatio(4 / 3, contentMode: .fit)
+            }
+            Picker("", selection: $exampleStyle) {
+                Text(lang.catalog("Scandinavian")).tag("Scandinavian")
+                Text(lang.catalog("Luxury")).tag("Luxury")
+            }
+            .pickerStyle(.segmented)
+            Text(lang.t("explore.exampleBody"))
+                .font(.system(size: 13))
+                .foregroundStyle(Theme.secondary)
+            Button(lang.t("explore.tryStyle")) {
+                createStyle = exampleStyle
+                showCreate = true
+            }
+            .buttonStyle(PrimaryButtonStyle())
+        }
+        .padding(14)
+        .background(Theme.surface)
+        .clipShape(RoundedRectangle(cornerRadius: Theme.cardRadius))
+        .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).stroke(Theme.line))
     }
 }

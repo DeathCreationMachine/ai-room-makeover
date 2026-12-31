@@ -39,6 +39,29 @@ final class MonetizationManager: ObservableObject {
             ?? ProductID.fallbackPrice[productID] ?? ""
     }
 
+    /// Honest value framing from live StoreKit prices only; nil
+    /// until products load, so the paywall never invents a saving.
+    func yearlyMonthlyEquivalentText() -> String? {
+        guard let yearly = products[ProductID.premiumYearly] else { return nil }
+        return yearly.priceFormatStyle.format(yearly.price / 12)
+    }
+
+    func yearlySavingsPercent() -> Int? {
+        guard let yearly = products[ProductID.premiumYearly],
+              let monthly = products[ProductID.premiumMonthly],
+              monthly.price > 0 else { return nil }
+        let full = monthly.price * 12
+        guard full > yearly.price else { return nil }
+        let pct = (full - yearly.price) / full * 100
+        return NSDecimalNumber(decimal: pct).intValue
+    }
+
+    func perCreditText(for productID: String, credits: Int) -> String? {
+        guard let product = products[productID], credits > 0 else { return nil }
+        return product.priceFormatStyle.format(
+            product.price / Decimal(credits))
+    }
+
     func loadProducts() async {
         do {
             let loaded = try await Product.products(for: ProductID.all)
@@ -66,7 +89,7 @@ final class MonetizationManager: ObservableObject {
     func purchase(_ productID: String) async {
         if products[productID] == nil { await loadProducts() }
         guard let product = products[productID] else {
-            message = "This purchase is not available yet. Try again in a moment."
+            message = L.t("purchase.notAvailable")
             return
         }
         isWorking = true
@@ -80,17 +103,17 @@ final class MonetizationManager: ObservableObject {
                     await refreshEntitlements()
                     message = successMessage(for: productID)
                 } else {
-                    message = "Purchase could not be verified."
+                    message = L.t("purchase.unverified")
                 }
             case .userCancelled:
                 break
             case .pending:
-                message = "Purchase is pending approval."
+                message = L.t("purchase.pending")
             @unknown default:
                 break
             }
         } catch {
-            message = "Purchase failed. You have not been charged."
+            message = L.t("purchase.failed")
         }
     }
 
@@ -101,23 +124,23 @@ final class MonetizationManager: ObservableObject {
             try await StoreKit.AppStore.sync()
             await refreshEntitlements()
             message = isPremium
-                ? "Purchases restored. Premium is active."
-                : "No previous purchases found for this Apple Account."
+                ? L.t("purchase.restoredActive")
+                : L.t("purchase.noneFound")
         } catch {
-            message = "Restore failed. Try again in a moment."
+            message = L.t("purchase.restoreFailed")
         }
     }
 
     private func successMessage(for productID: String) -> String {
         switch productID {
         case ProductID.premiumMonthly, ProductID.premiumYearly:
-            return "Welcome to Premium. 50 credits added."
+            return L.t("purchase.welcomePremium")
         case ProductID.credits20:
-            return "20 credits added."
+            return L.t("purchase.credits20Added")
         case ProductID.credits100:
-            return "100 credits added."
+            return L.t("purchase.credits100Added")
         default:
-            return "Thank you for supporting AI Room Makeover."
+            return L.t("purchase.thankSupport")
         }
     }
 }
