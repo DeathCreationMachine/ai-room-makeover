@@ -29,7 +29,7 @@
 		7FB9F10BB470EDC266F2AC32 /* AppodealAppLovinAdapter in Frameworks */ = {isa = PBXBuildFile; productRef = 558A77F8F90308CBF5DFE85F /* AppodealAppLovinAdapter */; };
 		33B2B3CCC3CDBAF2B50447C9 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = B4B30C052F33B3667B632B54 /* GoogleSignIn */; };
 		067EFEF7418D38BFF67366FF /* ShopShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = D050DD9B64A679E7C5E00618 /* ShopShare.swift */; };
-		A1B2C3D4E5F60718293A4B5C /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* Localization.swift */; };
+		A11CE5A11CE5A11CE5A11CE5 /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = B22CE5B22CE5B22CE5B22CE5 /* Localization.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -53,7 +53,7 @@
 		01C65C83F5ECD0C44B935B22 /* AIRoomMakeover.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AIRoomMakeover.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BD81A8C2846FBADC946FFC8E /* Products.storekit */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Products.storekit; sourceTree = "<group>"; };
 		D050DD9B64A679E7C5E00618 /* ShopShare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopShare.swift; sourceTree = "<group>"; };
-A1B2C3D4E5F60718293A4B5D /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
+		B22CE5B22CE5B22CE5B22CE5 /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -89,7 +89,6 @@ A1B2C3D4E5F60718293A4B5D /* Localization.swift */ = {isa = PBXFileReference; las
 				0B04DCFBEBA5F54E311E79E8 /* AppConfig.swift */,
 				990EA7ED9B63B0C49D6E6CCE /* AuthManager.swift */,
 				CEE0D664FE8F96F412EB8903 /* Components.swift */,
-A1B2C3D4E5F60718293A4B5D /* Localization.swift */,
 				C4C9C9FA0E5FBE6268B0482B /* CreateView.swift */,
 				49DBA5CCB1C7B4C29865A662 /* AIRoomMakeoverApp.swift */,
 				710906AB673075CEBACB31C0 /* DesignStore.swift */,
@@ -99,6 +98,7 @@ A1B2C3D4E5F60718293A4B5D /* Localization.swift */,
 				523F0417C4CC7765DF1820F1 /* Monetization.swift */,
 				881453AC5C0212F4F3132131 /* Theme.swift */,
 				D050DD9B64A679E7C5E00618 /* ShopShare.swift */,
+				B22CE5B22CE5B22CE5B22CE5 /* Localization.swift */,
 				AEA281B5BD8003F20613AF6E /* Assets.xcassets */,
 				BD81A8C2846FBADC946FFC8E /* Products.storekit */,
 				27E6FB866A69F83DBC060249 /* Info.plist */,
@@ -165,8 +165,8 @@ A1B2C3D4E5F60718293A4B5D /* Localization.swift */,
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				ar,
 				Base,
-ar,
 			);
 			mainGroup = 9C085ACE18D156BBA0352DE2;
 			packageReferences = (
@@ -196,7 +196,6 @@ ar,
 				F6653F2E7FE830A5A8704766 /* AppConfig.swift in Sources */,
 				B2C8FF1F07C3825B928B2B61 /* AuthManager.swift in Sources */,
 				F09284BB5C601F2CE083875E /* Components.swift in Sources */,
-A1B2C3D4E5F60718293A4B5C /* Localization.swift in Sources */,
 				A7B4E6FA8E52855CDFB23229 /* CreateView.swift in Sources */,
 				B6DEE4FEC4E3CCECB6844E3A /* AIRoomMakeoverApp.swift in Sources */,
 				08D0238D65713B603876AEF5 /* DesignStore.swift in Sources */,
@@ -206,6 +205,7 @@ A1B2C3D4E5F60718293A4B5C /* Localization.swift in Sources */,
 				C8B80DAD4E540D10C52EBDA3 /* Monetization.swift in Sources */,
 				35A0019BCC3823CD268EF0A5 /* Theme.swift in Sources */,
 				067EFEF7418D38BFF67366FF /* ShopShare.swift in Sources */,
+				A11CE5A11CE5A11CE5A11CE5 /* Localization.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
